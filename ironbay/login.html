@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iron Bay · Iniciar sesión</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b1820;color:#fff;font:16px system-ui,sans-serif;text-align:center}
+.b{max-width:360px;padding:24px}h1{font-size:28px;letter-spacing:2px;margin:0 0 6px}h1 span{color:#ffb928}
+p{color:#c9d6dc;line-height:1.4}#g{display:flex;justify-content:center;min-height:44px;margin:18px 0}#m{min-height:22px;font-weight:700}a{color:#7cc7e8}
+</style></head><body><div class="b">
+<h1>IRON <span>BAY</span></h1>
+<p>Entrá con tu cuenta de Google para guardar tu partida en la nube.</p>
+<div id="g"></div><div id="m"></div>
+</div>
+<script>
+// Datos públicos del proyecto Firebase de Iron Bay (se completan al crear el proyecto).
+const KEY = 'AIzaSyDUq70wtivoPb2OZMU_zMKK49iBRTVfoH0', CLIENT = '48191007015-943uhe3e5if1fpm42n2b24901hgm40k7.apps.googleusercontent.com';
+const m = document.getElementById('m');
+function say(t, c) { m.style.color = c || '#ffd23f'; m.textContent = t; }
+async function done(res) {
+  say('Conectando…');
+  try {
+    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ postBody: 'id_token=' + res.credential + '&providerId=google.com', requestUri: location.origin + location.pathname, returnSecureToken: true, returnIdpCredential: true }) });
+    const j = await r.json(); if (!j.refreshToken) throw 0;
+    const h = 'rt=' + encodeURIComponent(j.refreshToken) + '&uid=' + encodeURIComponent(j.localId) + '&e=' + encodeURIComponent(j.email || '') + '&n=' + encodeURIComponent(j.displayName || '');
+    say('✓ Listo. Volviendo al juego…', '#3dff8a');
+    location.href = 'ironbay://login#' + h;
+    setTimeout(() => { m.innerHTML = '✓ Sesión iniciada. <a href="ironbay://login#' + h + '">Volver a Iron Bay</a>'; }, 1500);
+  } catch (e) { say('No se pudo iniciar sesión. Probá de nuevo.', '#ff8a7a'); }
+}
+if (!KEY || !CLIENT) say('El ingreso todavía no está habilitado.', '#ff8a7a');
+else {
+  const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+  s.onload = () => { google.accounts.id.initialize({ client_id: CLIENT, callback: done });
+    google.accounts.id.renderButton(document.getElementById('g'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', locale: 'es-419' }); };
+  s.onerror = () => say('No se pudo cargar Google.', '#ff8a7a');
+  document.head.appendChild(s);
+}
+</script></body></html>
